@@ -1,61 +1,73 @@
-import express from 'express'
-import path from 'path'
-import { fileURLToPath } from 'url'
+import express from "express"
+import path from "node:path"
+import { fileURLToPath } from "node:url"
 
-const __filename = fileURLToPath(import.meta.url)
-const __dirname = path.dirname(__filename)
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 const app = express()
-const PORT = 3000
+const PORT = 8080
+const START_TEMP = -18
 
-app.use(express.json())
-app.use(express.static(path.join(__dirname, 'public')))
+// "Database" of supermarket freezers
+const freezers = [
+    { storeId: 1, city: "London", temp: START_TEMP },
+    { storeId: 2, city: "Paris", temp: START_TEMP }
+]
 
-// Simulated database of supermarket freezers
-const freezers = {
-  'store-101': { storeId: 'store-101', name: 'Downtown Market', tempC: -18, targetTempC: -18 },
-  'store-102': { storeId: 'store-102', name: 'Westside Grocery', tempC: -20, targetTempC: -20 },
-  'store-999': { storeId: 'store-999', name: 'Central Cold Storage', tempC: -22, targetTempC: -22 }
-}
-
-// Simulated logged-in manager (only authorized for store-101)
-const currentUser = {
-  id: 'mgr-01',
-  name: 'Alex',
-  assignedStoreId: 'store-101'
-}
-
-// GET freezer status by storeId (Vulnerable: no ownership check)
-app.get('/api/freezer/:storeId', (req, res) => {
-  const { storeId } = req.params
-  const freezer = freezers[storeId]
-
-  if (!freezer) {
-    return res.status(404).json({ error: 'Freezer not found' })
-  }
-
-  res.json({ currentUser, freezer })
+// Fake auth: every request is made by Tom, manager of the London store
+app.use((req, res, next) => {
+    req.user = { name: "Tom", storeId: 1, city: "London" }
+    next()
 })
 
-// POST update freezer temperature (Vulnerable: trusts storeId from URL/body)
-app.post('/api/freezer/:storeId/temperature', (req, res) => {
-  const { storeId } = req.params
-  const { targetTempC } = req.body
-  const freezer = freezers[storeId]
+app.use(express.static(path.join(__dirname, "public")))
 
-  if (!freezer) {
-    return res.status(404).json({ error: 'Freezer not found' })
-  }
+app.get("/api/freezers", (req, res) => {
+    res.json({ user: req.user, freezers })
+})
 
-  freezer.targetTempC = Number(targetTempC)
-  freezer.tempC = Number(targetTempC)
+app.get("/api/set-temp", (req, res) => {
 
-  res.json({
-    message: `Updated ${freezer.name} (${storeId}) to ${freezer.targetTempC}°C`,
-    freezer
-  })
+    if (!req.user) {
+        return res.status(401).json({ message: "401 Unauthorized: please log in" })
+    }
+
+    const storeId = Number(req.query.store)
+    const temp = Number(req.query.temp)
+    const freezer = freezers.find(freezer => freezer.storeId === storeId)
+
+    if (!freezer || Number.isNaN(temp)) {
+        return res.status(400).json({ message: "400 Bad Request: check store and temp" })
+    }
+
+/* Challenge:
+    1. If freezer.storeId and user.storeId do not match, this function should exit.
+       At the moment, that's not happening. Fix it with one word!
+
+    When you're done:
+    - Save with CMD/CTRL+S to rerun the app.
+    - Alter the URL to test.
+
+    (Hint: look at the conditional logic above!)
+*/
+
+    if (freezer.storeId !== req.user.storeId) {
+        res.status(403).json({ message: "403 Forbidden: not your store" })
+    }
+
+    // Freezer temp logic
+    freezer.temp = temp
+    res.json({ message: `200 OK: Store ${storeId} set to ${temp}°C` })
+})
+
+app.post("/api/reset", (req, res) => {
+    freezers.forEach(freezer => freezer.temp = START_TEMP)
+    res.json({ message: "Freezers reset", freezers })
 })
 
 app.listen(PORT, () => {
-  console.log(`Freezer Dashboard running at http://localhost:${PORT}?storeId=store-101`)
+    console.log(`FreezerOps running on port ${PORT}`)
 })
+
+
+// http://localhost:8080/?store=2&temp=20

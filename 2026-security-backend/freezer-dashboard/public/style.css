@@ -1,0 +1,191 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    background: #0b1220;
+    color: #e2e8f0;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.app {
+    width: min(460px, 94vw);
+    background: #111b2e;
+    border: 1px solid #1e2b44;
+    border-radius: 12px;
+    padding: 14px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.logo {
+    margin: 0;
+    font-size: 1.05rem;
+}
+
+.user {
+    margin: 0;
+    font-size: 0.8rem;
+    color: #94a3b8;
+}
+
+.freezers {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.freezer {
+    background: #16233a;
+    border: 1px solid #22324f;
+    border-radius: 10px;
+    padding: 10px 8px 12px;
+    text-align: center;
+    transition: background 0.4s, border-color 0.4s;
+}
+
+.freezer h2 {
+    margin: 0 0 4px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.freezer h2 span {
+    font-weight: 400;
+    color: #94a3b8;
+}
+
+.gauge {
+    width: 120px;
+    height: 92px;
+    display: block;
+    margin: 0 auto;
+}
+
+.gauge-track {
+    fill: none;
+    stroke: #22324f;
+    stroke-width: 9;
+    stroke-linecap: round;
+}
+
+.gauge-fill {
+    fill: none;
+    stroke: var(--color);
+    stroke-width: 9;
+    stroke-linecap: round;
+    transition: stroke-dasharray 1.2s ease, stroke 0.4s;
+}
+
+.gauge-needle {
+    stroke: #f8fafc;
+    stroke-width: 3;
+    stroke-linecap: round;
+    transform-origin: 60px 60px;
+    transition: transform 1.2s ease;
+}
+
+.gauge-hub {
+    fill: #f8fafc;
+}
+
+.reading {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--color);
+    margin-top: -16px;
+}
+
+.label {
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--color);
+}
+
+.ok {
+    --color: #38bdf8;
+}
+
+.warming {
+    --color: #f59e0b;
+}
+
+.defrost {
+    --color: #ef4444;
+}
+
+.freezer.defrost {
+    background: #3a1621;
+    border-color: #ef4444;
+}
+
+.status {
+    margin: 10px 0;
+    padding: 8px 10px;
+    border-radius: 6px;
+    background: #16233a;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 0.75rem;
+    color: #cbd5e1;
+}
+
+.status.success {
+    color: #4ade80;
+}
+
+.status.error {
+    color: #f87171;
+}
+
+.controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.controls label {
+    flex: 1;
+    font-size: 0.8rem;
+}
+
+.controls input {
+    width: 70px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    border: 1px solid #22324f;
+    background: #0b1220;
+    color: #e2e8f0;
+}
+
+.controls button {
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    padding: 7px 12px;
+    font-weight: 600;
+}
+
+.btn-set {
+    background: #2563eb;
+    color: white;
+}
+
+.btn-set:hover {
+    background: #1d4ed8;
+}
+
+.btn-reset {
+    background: transparent;
+    color: #cbd5e1;
+    font-size: 1rem;
+}

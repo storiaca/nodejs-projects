@@ -1,65 +1,30 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Supermarket Freezer Dashboard</title>
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 500px; margin: 40px auto; padding: 0 20px; background: #0f172a; color: #f8fafc; }
-    .card { background: #1e293b; padding: 20px; border-radius: 10px; border: 1px solid #334155; }
-    .temp { font-size: 2.5rem; font-weight: bold; color: #38bdf8; margin: 10px 0; }
-    .danger { color: #f87171; }
-    input, button { padding: 10px; font-size: 1rem; border-radius: 6px; border: none; }
-    input { width: 100px; margin-right: 8px; }
-    button { background: #0284c7; color: white; cursor: pointer; }
-    button:hover { background: #0369a1; }
-    #status { margin-top: 15px; font-size: 0.9rem; color: #94a3b8; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FreezerOps</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="card">
-    <h2 id="storeName">Loading store...</h2>
-    <p>Logged in as: <strong id="userName">-</strong></p>
-    <div id="tempDisplay" class="temp">--°C</div>
-    <div>
-      <input type="number" id="newTemp" value="-18" />
-      <button id="updateBtn">Set Temperature (°C)</button>
-    </div>
-    <p id="status"></p>
-  </div>
+    <main class="app">
+        <header class="topbar">
+            <h1 class="logo">❄ FreezerOps</h1>
+            <p class="user" id="user">–</p>
+        </header>
 
-  <script>
-    const params = new URLSearchParams(window.location.search)
-    const storeId = params.get('storeId') || 'store-101'
+        <section class="freezers" id="freezers"></section>
 
-    async function loadFreezer() {
-      const res = await fetch(`/api/freezer/${storeId}`)
-      const data = await res.json()
-      if (!res.ok) {
-        document.getElementById('storeName').textContent = data.error
-        return
-      }
-      document.getElementById('storeName').textContent = `${data.freezer.name} (${data.freezer.storeId})`
-      document.getElementById('userName').textContent = `${data.currentUser.name} (Assigned: ${data.currentUser.assignedStoreId})`
-      const tempEl = document.getElementById('tempDisplay')
-      tempEl.textContent = `${data.freezer.tempC}°C`
-      tempEl.className = data.freezer.tempC > -10 ? 'temp danger' : 'temp'
-      document.getElementById('newTemp').value = data.freezer.targetTempC
-    }
+        <p class="status" id="status">Set your freezer's temperature</p>
 
-    document.getElementById('updateBtn').addEventListener('click', async () => {
-      const targetTempC = document.getElementById('newTemp').value
-      const res = await fetch(`/api/freezer/${storeId}/temperature`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ targetTempC })
-      })
-      const data = await res.json()
-      document.getElementById('status').textContent = data.message || data.error
-      loadFreezer()
-    })
+        <form class="controls" id="controls">
+            <label for="temp" id="store-label">–</label>
+            <input type="number" id="temp" value="-18" step="1">
+            <button type="submit" class="btn-set">Set °C</button>
+            <button type="button" class="btn-reset" id="reset" title="Reset freezers">↻</button>
+        </form>
+    </main>
 
-    loadFreezer()
-  </script>
+    <script src="app.js"></script>
 </body>
 </html>
