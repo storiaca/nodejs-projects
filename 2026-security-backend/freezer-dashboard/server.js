@@ -52,7 +52,7 @@ app.get("/api/set-temp", (req, res) => {
 */
 
     if (freezer.storeId !== req.user.storeId) {
-        res.status(403).json({ message: "403 Forbidden: not your store" })
+        return res.status(403).json({ message: "403 Forbidden: not your store" })
     }
 
     // Freezer temp logic
